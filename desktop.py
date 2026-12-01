@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Windows desktop wrapper for GPRO Avito AI 0.3."""
+"""Windows desktop wrapper for GPRO Avito AI 0.4 — locally served PyWebView."""
 import socket
 import threading
-import sys
 import os
+import sys
 
-# Support PyInstaller and local source execution.
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "GPRO_Avito_AI_MVP"))
-
-import studio
+import pro
 
 def choose_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -17,25 +15,25 @@ def choose_port():
 
 def main():
     import webview
-    studio.ready()
-    port = choose_port()
-    server = studio.ThreadingHTTPServer(("127.0.0.1", port), studio.Handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    pro.ready()
+    port=choose_port()
+    server=pro.base.ThreadingHTTPServer(("127.0.0.1",port),pro.Handler)
+    thread=threading.Thread(target=server.serve_forever,daemon=True,name="GPROHttp")
     thread.start()
     try:
         webview.create_window(
-            "GPRO Avito AI 0.3",
+            "GPRO Avito AI 0.4",
             f"http://127.0.0.1:{port}",
-            width=1380,
-            height=880,
-            min_size=(960, 650),
+            width=1440,
+            height=900,
+            min_size=(960,650),
             text_select=True,
         )
-        webview.start(gui="edgechromium", debug=False)
+        webview.start(gui="edgechromium",debug=False)
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
