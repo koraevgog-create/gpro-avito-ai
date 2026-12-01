@@ -18,8 +18,20 @@ class APIError(Exception):
         self.reason=reason
         super().__init__(f'{status}: {reason}')
 
+class ClosingConnection(sqlite3.Connection):
+    """Commit/rollback and close the database connection when leaving a with block.
+
+    sqlite3.Connection's default __exit__ commits transactions but does NOT close
+    the underlying file handle, which locks files on Windows during backups.
+    """
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.close()
+
 def conn():
-    c=sqlite3.connect(DB,timeout=10)
+    c=sqlite3.connect(DB,timeout=10,factory=ClosingConnection)
     c.row_factory=sqlite3.Row
     c.execute('CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, title TEXT, price TEXT, status TEXT, url TEXT, payload TEXT, updated REAL)')
     c.execute('CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, item_id TEXT, title TEXT, last_text TEXT, unread INTEGER, payload TEXT, updated REAL)')
