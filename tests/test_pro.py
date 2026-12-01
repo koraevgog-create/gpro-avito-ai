@@ -1,6 +1,7 @@
 """v0.4 tests: extension routes, database persistence and local advisor logic."""
 import os
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import threading
@@ -75,7 +76,7 @@ class ProTests(unittest.TestCase):
                                           ("Тестовый шаблон",))),1)
         self.assertIn("Тестовый шаблон",self.get("/assist"))
         # data remains on disk across new database connections
-        with sqlite3.connect(app.DB) as c:
+        with closing(sqlite3.connect(app.DB)) as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM templates WHERE title='Тестовый шаблон'").fetchone()[0],1)
 
     def test_03_suggestions_save_locally(self):
