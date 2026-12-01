@@ -1,5 +1,5 @@
 #define MyAppName "GPRO Avito AI"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.3.0"
 #define MyAppExeName "GPRO_Avito_AI.exe"
 [Setup]
 AppId={{1C09D50B-B26F-4B41-9E9B-9D2ED5CC78B6}
@@ -8,7 +8,7 @@ AppVersion={#MyAppVersion}
 DefaultDirName={autopf}\GPRO Avito AI
 DefaultGroupName=GPRO
 OutputDir=installer
-OutputBaseFilename=GPRO_Avito_AI_Setup_v0.2
+OutputBaseFilename=GPRO_Avito_AI_Setup_v0.3
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
