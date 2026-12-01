@@ -340,7 +340,11 @@ def chat_page(params):
     insights+=base.form("/suggest",f'<input type="hidden" name="chat_id" value="{E(cid)}">','Подобрать черновик','secondary')
     insights+='</div>'
     # Append before end of main, retain existing chat card and all editable fields.
-    return output.replace('</main></div></body></html>',insights+'</main></div></body></html>')
+    # Base page already injects the Ctrl+K palette after closing main and shell.
+    # Insert before that boundary, not at the very end of the document.
+    if '</main></div><style>' in output:
+        return output.replace('</main></div><style>',insights+'</main></div><style>',1)
+    return output.replace('</main></div></body></html>',insights+'</main></div></body></html>',1)
 
 
 base.chat_page=chat_page
