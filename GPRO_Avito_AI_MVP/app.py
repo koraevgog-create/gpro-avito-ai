@@ -88,12 +88,27 @@ def norm_item(o):
             'url':str(o.get('url') or '')}
 
 def norm_chat(o):
+    """Normalize Avito Messenger v2 chat without assuming a single response shape."""
     last=o.get('last_message') or {}
-    item=o.get('item') or {}
+    context=o.get('context') or {}
+    value=context.get('value') or {}
+    item=o.get('item') or value
+    users=o.get('users') or []
+    user=o.get('user') or (users[0] if users else {})
+    content=last.get('content') or {}
+    text=content.get('text') if isinstance(content,dict) else ''
+    if not text:
+        text=last.get('text') or ''
+    if not isinstance(text,str):
+        text=str(text)
+    title=item.get('title') or o.get('title') or 'Диалог'
+    when=last.get('created') or o.get('updated') or last.get('created_at') or 0
     return {'id':str(o.get('id') or o.get('chat_id') or ''),
             'item_id':str(item.get('id') or o.get('item_id') or ''),
-            'title':str(item.get('title') or o.get('title') or 'Диалог'),
-            'last_text':str((last.get('content') or {}).get('text') or last.get('text') or ''),
+            'title':str(title),
+            'client_name':str(user.get('name') or ''),
+            'last_event':when,
+            'last_text':text,
             'unread':int(o.get('unread_count') or o.get('unread') or 0)}
 
 def demo():
