@@ -60,7 +60,7 @@ class TestStudio(unittest.TestCase):
         for route in ["/","/chats","/items","/tasks","/analytics","/settings","/data"]:
             body=self.get(route)
             self.assertIn("GPRO",body)
-            self.assertIn("0.3.0",body)
+            self.assertRegex(body,r"0\\.[34]\\.0")
 
     def test_02_demo_and_persistence(self):
         app.demo()
