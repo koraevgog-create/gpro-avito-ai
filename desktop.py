@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Windows desktop wrapper for GPRO Avito AI 0.4 — locally served PyWebView."""
+"""Windows desktop wrapper for GPRO Avito AI 0.5 — locally served PyWebView."""
 import socket
 import threading
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "GPRO_Avito_AI_MVP"))
-import pro
+import nextgen
 
 def choose_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -15,14 +15,14 @@ def choose_port():
 
 def main():
     import webview
-    pro.ready()
+    nextgen.ready()
     port=choose_port()
-    server=pro.base.ThreadingHTTPServer(("127.0.0.1",port),pro.Handler)
+    server=nextgen.studio.ThreadingHTTPServer(("127.0.0.1",port),nextgen.Handler)
     thread=threading.Thread(target=server.serve_forever,daemon=True,name="GPROHttp")
     thread.start()
     try:
         webview.create_window(
-            "GPRO Avito AI 0.4",
+            "GPRO Avito AI 0.5",
             f"http://127.0.0.1:{port}",
             width=1440,
             height=900,
