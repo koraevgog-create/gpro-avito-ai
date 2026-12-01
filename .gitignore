@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+installer/
+*.spec
+credentials.local.json
+*.sqlite3
+*.db
+.env
