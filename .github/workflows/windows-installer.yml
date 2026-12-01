@@ -1,0 +1,28 @@
+name: Build GPRO Avito AI Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build Windows exe and installer
+        shell: pwsh
+        run: ./build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GPRO_Avito_AI_Windows_EXE
+          path: dist/GPRO_Avito_AI.exe
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('installer/*.exe') != '' }}
+        with:
+          name: GPRO_Avito_AI_Windows_Setup
+          path: installer/*.exe
