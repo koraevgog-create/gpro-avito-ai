@@ -499,7 +499,12 @@ class Handler(old_handler):
             return self.redirect("/inbox?id="+Q(cid)+"&scope=all")
         try:
             result=studio.sync_all()
-            n=enrich_all(account_id="")
+            account_id=str(result.get("user_id") or "")
+            if account_id:
+                with studio.cx() as connection:
+                    connection.execute("""INSERT INTO preferences(key,value) VALUES('avito_seller_id',?)
+                        ON CONFLICT(key) DO UPDATE SET value=excluded.value""",(account_id,))
+            n=enrich_all(account_id=account_id)
             return self.send(200,page("Синхронизация","workspace",
                  '<div class="card"><h2>Данные обновлены</h2><p>Чаты в текущей выдаче: '+
                  str(result["chats"])+'. Сопоставлены метаданные: '+str(n)+'.</p><p class="muted">'+
@@ -512,8 +517,10 @@ class Handler(old_handler):
 
 def ready():
     ensure()
+    saved=studio.rows("SELECT value FROM preferences WHERE key='avito_seller_id'")
+    account_id=saved[0]["value"] if saved else ""
     # Read-only derivation from already stored raw Avito responses, no external call.
-    enrich_all()
+    enrich_all(account_id)
 
 
 def run():
