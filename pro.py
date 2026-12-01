@@ -74,6 +74,44 @@ def page(title, section, content, notice=""):
     tab3='<a href="/health" class="'+('active' if section=="health" else "")+'">Диагностика</a>'
     html_text=html_text.replace('<a href="/data"',tab3+'<a href="/data"',1)
     html_text=html_text.replace('<title>'+E(title)+' — GPRO Avito AI','<title>'+E(title)+' — GPRO Avito AI')
+    # Self-contained UI enhancement. No external JS/CDN or network requests.
+    extra = """<style>
+    #quicknav{display:none;position:fixed;inset:0;z-index:99;background:#05121bbb;align-items:flex-start;justify-content:center;padding-top:min(18vh,130px)}
+    #quicknav.show{display:flex}
+    #quicknav .dialog{width:min(580px,94vw);background:#142c43;border:1px solid #47718c;border-radius:18px;padding:20px;box-shadow:0 24px 80px #0009}
+    #quicknav a{display:block;color:#e5f4ff;padding:11px 12px;border-radius:9px;font-weight:650}
+    #quicknav a:focus,#quicknav a:hover{background:#27516e;text-decoration:none}
+    #quicknav input{margin-bottom:11px}
+    .kbd-label{cursor:pointer;border:1px solid #456581;border-radius:8px;color:#bfdfef;padding:5px 9px;font-size:12px}
+    </style>
+    <div id="quicknav" role="dialog" aria-modal="true" aria-label="Быстрый переход">
+      <div class="dialog"><div class="captionrow"><strong>Быстрый переход</strong><small>Esc — закрыть</small></div>
+      <input id="quickquery" class="field" placeholder="Начните вводить название раздела..." aria-label="Поиск раздела">
+      <div id="quicklinks">
+        <a href="/">Обзор</a><a href="/chats">Диалоги</a><a href="/pipeline">Доска сделок</a>
+        <a href="/assist">Помощник</a><a href="/tasks">Задачи</a><a href="/analytics">Аналитика</a>
+        <a href="/items">Объявления</a><a href="/health">Диагностика</a><a href="/data">Резервные копии</a>
+      </div></div></div>
+    <script>
+    (function(){
+      const modal=document.getElementById('quicknav');
+      const input=document.getElementById('quickquery');
+      const links=Array.from(document.querySelectorAll('#quicklinks a'));
+      function toggle(on){modal.classList.toggle('show',on);if(on){input.value='';filter();input.focus();}}
+      function filter(){const q=input.value.toLocaleLowerCase('ru').trim();
+        links.forEach(a=>a.hidden=!a.textContent.toLocaleLowerCase('ru').includes(q));}
+      document.addEventListener('keydown',function(e){
+        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggle(!modal.classList.contains('show'));}
+        if(e.key==='Escape'){toggle(false);}
+        if(e.key==='Enter'&&modal.classList.contains('show')&&document.activeElement===input){
+          const first=links.find(a=>!a.hidden);if(first)window.location.assign(first.href);
+        }
+      });
+      input.addEventListener('input',filter);
+      modal.addEventListener('click',e=>{if(e.target===modal)toggle(false);});
+    })();
+    </script>"""
+    html_text=html_text.replace('</body></html>',extra+'</body></html>')
     return html_text
 
 base.page=page
