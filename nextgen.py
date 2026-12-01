@@ -131,6 +131,8 @@ def get_buyer(raw, account_id=""):
     if not isinstance(users,list):
         users=[]
     me=str(account_id or "")
+    if not me and len(users)>1:
+        return ""  # Ambiguous participants: do not label seller as buyer.
     for user in users:
         if not isinstance(user,dict):
             continue
@@ -246,7 +248,12 @@ def data_set(query="",scope="recent",category="",stage="",limit=700):
 
 
 def display_name(r):
-    return r.get("client_name") or r.get("buyer_name") or r.get("listing_title") or r.get("title") if (r.get("title") and r.get("title")!="Диалог") else (r.get("client_name") or r.get("buyer_name") or r.get("listing_title") or "Клиент Авито")
+    for value in (r.get("client_name"), r.get("buyer_name"), r.get("listing_title")):
+        if value:
+            return value
+    if r.get("title") and r.get("title")!="Диалог":
+        return r["title"]
+    return "Клиент Авито"
 
 
 def listing_name(r):
