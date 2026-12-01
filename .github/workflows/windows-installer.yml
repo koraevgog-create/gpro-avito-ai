@@ -14,15 +14,19 @@ jobs:
         with:
           python-version: '3.12'
           architecture: x64
+      - name: Run regression tests
+        shell: pwsh
+        run: python -m unittest discover -s tests -v
       - name: Build Windows exe and installer
         shell: pwsh
         run: ./build_windows.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: GPRO_Avito_AI_Windows_EXE
+          name: GPRO_Avito_AI_v0_3_Windows_EXE
           path: dist/GPRO_Avito_AI.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: ${{ hashFiles('installer/*.exe') != '' }}
         with:
-          name: GPRO_Avito_AI_Windows_Setup
+          name: GPRO_Avito_AI_v0_3_Windows_Setup
           path: installer/*.exe
