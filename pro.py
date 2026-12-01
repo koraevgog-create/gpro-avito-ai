@@ -347,7 +347,8 @@ def chat_page(params):
     return output.replace('</main></div></body></html>',insights+'</main></div></body></html>',1)
 
 
-base.chat_page=chat_page
+# Preserve studio.chat_page for existing v0.3 integrations and unit tests.
+# The enhanced page is routed only through the pro.Handler below.
 
 old_settings = base.settings
 def settings_page():
@@ -366,6 +367,8 @@ class Handler(base.Handler):
         if not self.valid_host():
             return self.send(403,"Неверный Host")
         params=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query,keep_blank_values=True)
+        if path=="/chat":
+            return self.send(200,chat_page(params))
         if path=="/pipeline":
             return self.send(200,pipeline())
         if path=="/assist":
