@@ -2,6 +2,7 @@
 import json
 import os
 import sqlite3
+from contextlib import closing
 import sys
 import tempfile
 import threading
@@ -80,7 +81,7 @@ class TestStudio(unittest.TestCase):
         self.assertIn("Иван",self.get("/chats?q="+urllib.parse.quote("Иван")))
         self.assertIn("Иван",self.get("/chat?id="+urllib.parse.quote(cid)))
         # Reopening SQLite and a new connection still retains the data
-        with sqlite3.connect(app.DB) as c:
+        with closing(sqlite3.connect(app.DB)) as c:
             self.assertEqual(c.execute("SELECT stage FROM notes WHERE chat_id=?",(cid,)).fetchone()[0],"В работе")
 
     def test_03_tasks(self):
@@ -93,7 +94,7 @@ class TestStudio(unittest.TestCase):
     def test_04_backups_and_csv(self):
         path=studio.backup(force=True)
         self.assertTrue(path.exists())
-        with sqlite3.connect(path) as c:
+        with closing(sqlite3.connect(path)) as c:
             self.assertGreaterEqual(c.execute("SELECT COUNT(*) FROM chats").fetchone()[0],2)
         self.assertGreater(len(self.get("/export-chats")),100)
         self.assertIn("Локальная",self.get("/data") + self.get("/"))
