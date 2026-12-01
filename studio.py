@@ -262,6 +262,7 @@ def sync_all():
         else:
             warnings.append("Авито не вернул ID аккаунта для Messenger API")
         LAST.update(time=now, items=count_items, chats=count_chats, warning="; ".join(warnings),
+                    user_id=str(uid or ""),
                     account=str(me.get("name") or me.get("email") or uid or "Авито"))
         log("sync", json.dumps(LAST, ensure_ascii=False))
         backup(force=True)
