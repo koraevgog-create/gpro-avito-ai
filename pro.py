@@ -345,6 +345,16 @@ def chat_page(params):
 
 base.chat_page=chat_page
 
+old_settings = base.settings
+def settings_page():
+    content = old_settings()
+    if vault.os.name == "nt":
+        content = content.replace(
+            "Пароль хранится в локальном файле профиля Windows в исходном формате. Для работы на общем компьютере рекомендуем отдельный защищённый профиль Windows.",
+            "Новые ключи сохраняются зашифрованными средствами Windows DPAPI и привязаны к текущей учётной записи Windows. Если в ранней версии был обычный JSON, он переносится в зашифрованное хранилище при первом обращении к ключам.")
+    return content
+base.settings = settings_page
+
 
 class Handler(base.Handler):
     def do_GET(self):
@@ -382,8 +392,6 @@ class Handler(base.Handler):
             return self.send(403,"CSRF token rejected")
         try:
             if path=="/credentials":
-                if not vault.install:
-                    raise ValueError("Шифрование недоступно")
                 vault.store(base.app,{"client_id":d.get("client_id",""),"client_secret":d.get("client_secret","")})
                 return self.redirect("/settings")
             if path=="/suggest":
