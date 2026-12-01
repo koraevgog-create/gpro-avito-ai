@@ -15,8 +15,10 @@ import urllib.parse
 from collections import Counter
 
 import studio as base
+import vault
 
 VERSION="0.4.0"
+vault.install(base.app)
 E=base.val
 Q=urllib.parse.quote
 
@@ -362,7 +364,7 @@ class Handler(base.Handler):
 
     def do_POST(self):
         path=urllib.parse.urlsplit(self.path).path
-        if path not in ("/suggest","/add-template","/delete-template"):
+        if path not in ("/suggest","/add-template","/delete-template","/credentials"):
             return super().do_POST()
         if not self.valid_host():
             return self.send(403,"Неверный Host")
@@ -379,6 +381,11 @@ class Handler(base.Handler):
         if not secrets.compare_digest(d.get("csrf",""),base.CSRF):
             return self.send(403,"CSRF token rejected")
         try:
+            if path=="/credentials":
+                if not vault.install:
+                    raise ValueError("Шифрование недоступно")
+                vault.store(base.app,{"client_id":d.get("client_id",""),"client_secret":d.get("client_secret","")})
+                return self.redirect("/settings")
             if path=="/suggest":
                 cid=(d.get("chat_id") or "")[:200]
                 chat=base.chat_record(cid)
